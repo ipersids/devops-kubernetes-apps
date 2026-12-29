@@ -12,12 +12,11 @@ on:
         "todo_backend/**",
         "todo_cron/**",
         "todo_cron_db_backup/**",
-        "deploy/project/**",
         ".github/workflows/gitops-project.yaml",
       ]
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -32,7 +31,6 @@ jobs:
     name: Build, Push, Release
     runs-on: ubuntu-latest
     environment: GitOps
-    # if: github.ref == 'refs/heads/main' || github.event.base_ref == 'refs/heads/main'
 
     steps:
       - name: Checkout
@@ -86,13 +84,16 @@ jobs:
       - name: Set up Kustomize
         uses: imranismail/setup-kustomize@v3
 
-      - name: Switch to latest main
-        run: |-
-          git fetch origin main
-          git checkout -B main FETCH_HEAD
+      - name: Checkout config repo
+        uses: actions/checkout@v7
+        with:
+          repository: ipersids/devops-kubernetes
+          ref: main
+          ssh-key: ${{ secrets.CONFIG_REPO_DEPLOY_KEY }}
+          path: config
 
       - name: Use new images
-        working-directory: deploy/project/overlays/${{ env.OVERLAY }}
+        working-directory: config/deploy/project/overlays/${{ env.OVERLAY }}
         run: |-
           kustomize edit set image ipersids/todoapp=ipersids/$OVERLAY-todoapp:$IMAGE_TAG
           kustomize edit set image ipersids/todobackend=ipersids/$OVERLAY-todobackend:$IMAGE_TAG
@@ -101,13 +102,16 @@ jobs:
 
       - name: Use new DB Backup image
         if: github.ref_type == 'tag'
-        working-directory: deploy/project/overlays/prod-gke
+        working-directory: config/deploy/project/overlays/prod-gke
         run: kustomize edit set image ipersids/todobackup=ipersids/$OVERLAY-todobackup:$IMAGE_TAG
 
-      - name: Commit kustomization.yaml to GitHub
-        uses: EndBug/add-and-commit@v11
-        with:
-          add: "deploy/project/overlays"
-          message: Release Todos App ${{ env.IMAGE_TAG }} to ${{ env.OVERLAY }}
-          pull: "--rebase --autostash origin main"
-          push: "origin main"
+      - name: Commit to config repo
+        working-directory: config
+        run: |-
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add deploy
+          git diff --cached --quiet && exit 0
+          git commit -m "Release Todos App $IMAGE_TAG to $OVERLAY" -m "Source: $GITHUB_REPOSITORY@$GITHUB_SHA"
+          git pull --rebase origin main
+          git push origin main
