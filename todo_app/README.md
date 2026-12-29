@@ -1,21 +1,30 @@
-# TODO App
+# Todo App
 
-**1. Set up the cluster and deploy**
+Web page for the todo list. It talks to `todo_backend` and shows a random image from picsum.photos that changes every 10 minutes.
 
-Follow the [Local k3d setup](../README.md#local-k3d-setup) in the root README.
+## Environment
 
-**2. Verify the application output**
+| Variable           | Description                          |
+| ------------------ | ------------------------------------ |
+| `PORT`             | HTTP port                            |
+| `VOLUME_DIR`       | Folder for the cached image          |
+| `TODO_BACKEND_URL` | Backend URL, e.g. `http://localhost:8081` |
+
+See `.env.example`.
+
+## Endpoints
+
+- `GET /`: the page
+- `POST /task`: add a todo
+- `PUT /todos/{id}`: set a todo done or not done
+- `GET /image`: the image
+- `POST /break`: makes the app unhealthy, to test restarts
+- `GET /healthz`: health check
+
+## Build
 
 ```bash
-kubectl logs -n project -f deployment/todoapp-dep
+docker build -t todoapp .
 ```
 
-Should see a message `Server started in port XXXX`.
-
-**3. Access the application in browser**
-
-```bash
-kubectl get gateway -n exercises   # PROGRAMMED=True
-```
-
-Access the application on `http://localhost:8081`.
+Kubernetes manifests are in the [config repo](https://github.com/ipersids/devops-kubernetes).

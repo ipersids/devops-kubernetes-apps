@@ -1,21 +1,24 @@
-# Ping Pong App
+# Ping Pong
 
-**1. Set up the cluster and deploy**
+Counts requests and keeps the count in Postgres.
 
-Follow the [Local k3d setup](../README.md#local-k3d-setup) in the root README.
+## Environment
 
-**2. Verify the application output**
+| Variable | Description             |
+| -------- | ----------------------- |
+| `PORT`   | HTTP port               |
+| `DB_URL` | Postgres connection URL |
+
+## Endpoints
+
+- `GET /`: adds one and returns `Ping / Pongs: N`
+- `GET /pings`: returns the count without changing it
+- `GET /healthz`: checks the database
+
+## Build
 
 ```bash
-kubectl logs -n exercises -f deployment/pingpong-dep
+docker build -t pingpong .
 ```
 
-Should see a message `Server started in port XXXX`.
-
-**3. Access the application in browser**
-
-```bash
-kubectl get gateway -n exercises   # PROGRAMMED=True
-```
-
-Access the application on `http://localhost:8081/pingpong`.
+Kubernetes manifests are in the [config repo](https://github.com/ipersids/devops-kubernetes).

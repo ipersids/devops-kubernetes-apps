@@ -1,20 +1,41 @@
 # Log Output
 
-**1. Set up the cluster and deploy**
+Two small apps that run in one pod and share a file:
 
-Follow the [Local k3d setup](../README.md#local-k3d-setup) in the root README.
+- **generator** writes a timestamp and a random UUID to a file every 5 seconds.
+- **reader** shows that line, a config file, an env message and the ping count from Ping Pong.
 
-**2. Verify the application output**
+## Environment
+
+Generator:
+
+| Variable    | Description        |
+| ----------- | ------------------ |
+| `PORT`      | HTTP port          |
+| `FILE_PATH` | File to write to   |
+
+Reader:
+
+| Variable         | Description                       |
+| ---------------- | --------------------------------- |
+| `PORT`           | HTTP port                         |
+| `LOGS_PATH`      | File written by the generator     |
+| `INFO_FILE_PATH` | Extra file to show                |
+| `MESSAGE`        | Message to show                   |
+| `GET_PINGS`      | Ping Pong URL that returns pings  |
+
+All variables are required.
+
+## Endpoints (reader)
+
+- `GET /logoutput`: the page
+- `GET /healthz`: checks that Ping Pong is reachable
+
+## Build
 
 ```bash
-kubectl logs -n exercises deployment/logoutput-dep -c logoutput-generator
-kubectl logs -n exercises deployment/logoutput-dep -c logoutput-reader
+docker build -f build/generator/Dockerfile -t logoutput-generator .
+docker build -f build/reader/Dockerfile -t logoutput-reader .
 ```
 
-**3. Access the application in browser**
-
-```bash
-kubectl get gateway -n exercises   # PROGRAMMED=True
-```
-
-Access the application on `http://localhost:8081/logoutput`.
+Kubernetes manifests are in the [config repo](https://github.com/ipersids/devops-kubernetes).
