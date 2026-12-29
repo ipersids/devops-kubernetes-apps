@@ -47,6 +47,15 @@ h1 {
   color: #747a6e;
 }
 
+.subtitle-accent {
+  width: fit-content;
+  font-weight: 700;
+  background: linear-gradient(90deg, #4c6b4f, #c99a2e);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
 .image {
   width: min(100%, 500px);
   margin: 12px 0 30px;

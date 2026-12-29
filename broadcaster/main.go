@@ -172,12 +172,13 @@ func (s *store) sendToDiscord(text string) error {
 }
 
 func formatMessage(e todoEvent) string {
+	now := time.Now().UTC().Format("2006-01-02 15:04:05 UTC")
 	switch {
 	case e.Action == "created":
-		return fmt.Sprintf("📝 **New todo:** %s", e.Todo.Title)
+		return fmt.Sprintf("📝 **New todo:** %s\nCreated at %s", e.Todo.Title, now)
 	case e.Todo.Completed:
-		return fmt.Sprintf("✅ **Done:** ~~%s~~", e.Todo.Title)
+		return fmt.Sprintf("✅ **Done:** ~~%s~~\nUpdated at %s", e.Todo.Title, now)
 	default:
-		return fmt.Sprintf("🔄 **Reopened:** %s", e.Todo.Title)
+		return fmt.Sprintf("🔄 **Reopened:** %s\nUpdated at %s", e.Todo.Title, now)
 	}
 }
