@@ -4,7 +4,7 @@ run-name: Release ${{ github.ref_type == 'tag' && github.ref_name || github.sha 
 on:
   push:
     branches: [main]
-    tags: ["[0-9]+.[0-9]+"]
+    tags: ["v[0-9]+.[0-9]+.[0-9]+"]
     paths:
       [
         "broadcaster/**",
