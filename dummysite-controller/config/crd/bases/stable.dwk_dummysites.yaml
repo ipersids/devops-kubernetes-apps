@@ -39,10 +39,12 @@ spec:
           spec:
             description: spec defines the desired state of DummySite
             properties:
-              foo:
-                description: foo is an example field of DummySite. Edit dummysite_types.go
-                  to remove/update
+              website_url:
+                description: website_url is the page to copy
+                pattern: ^https?://.+
                 type: string
+            required:
+            - website_url
             type: object
           status:
             description: status defines the observed state of DummySite
