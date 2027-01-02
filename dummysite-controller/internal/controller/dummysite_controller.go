@@ -43,6 +43,8 @@ type DummySiteReconciler struct {
 // +kubebuilder:rbac:groups=stable.dwk,resources=dummysites,verbs=get;list;watch;create;update;patch;delete
 // +kubebuilder:rbac:groups=stable.dwk,resources=dummysites/status,verbs=get;update;patch
 // +kubebuilder:rbac:groups=stable.dwk,resources=dummysites/finalizers,verbs=update
+// +kubebuilder:rbac:groups=apps,resources=deployments,verbs=get;list;watch;create;update;patch;delete
+// +kubebuilder:rbac:groups="",resources=services,verbs=get;list;watch;create;update;patch;delete
 
 // Reconcile is part of the main kubernetes reconciliation loop which aims to
 // move the current state of the cluster closer to the desired state.
@@ -138,6 +140,8 @@ func (r *DummySiteReconciler) Reconcile(ctx context.Context, req ctrl.Request) (
 func (r *DummySiteReconciler) SetupWithManager(mgr ctrl.Manager) error {
 	return ctrl.NewControllerManagedBy(mgr).
 		For(&stablev1.DummySite{}).
+		Owns(&appsv1.Deployment{}).
+		Owns(&corev1.Service{}).
 		Named("dummysite").
 		Complete(r)
 }
